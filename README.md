@@ -39,6 +39,7 @@ local language-model fallback.
 
 
 
+
 ## System Workflow
 
 ```mermaid
@@ -46,7 +47,6 @@ flowchart TD
     A[User] --> B[Streamlit Dashboard]
     B --> C[Document Upload]
     C --> D[LangGraph Workflow]
-
     D --> E[Planner]
     E --> F[Orchestrator]
     F --> G[Document Extraction]
@@ -58,12 +58,12 @@ flowchart TD
     L --> M[Verification]
     M --> N[Compliance Assessment]
     N --> O[Report Generation]
-
     O --> P[JSON and Markdown Reports]
     P --> B
 ```
 
 The workflow coordinates nine planned processing tasks, from document extraction through report generation.
+
 
 
 ## Agents and Components
@@ -240,12 +240,14 @@ Ensure Tesseract is available on the system PATH.
 ## Installation and Setup
 
 
+
 ### 1. Clone the repository
 
 ```powershell
 git clone https://github.com/itzdiwa/impactree-esg-platform.git
 cd impactree-esg-platform
 ```
+
 
 
 ### 2. Create and activate a virtual environment
