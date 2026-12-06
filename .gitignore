@@ -1,0 +1,34 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Generated data
+data/uploads/*
+data/processed/*
+data/chroma_db/*
+data/reports/*
+
+# Preserve folder structure
+!data/uploads/.gitkeep
+!data/processed/.gitkeep
+!data/chroma_db/.gitkeep
+!data/reports/.gitkeep
+
+# Temporary files
+*.log
+*.tmp
+.DS_Store
