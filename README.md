@@ -37,12 +37,12 @@ local language-model fallback.
     monitoring, and report pages.
 -   JSON and Markdown report generation.
 
+
 ## System Workflow
 
-
+```mermaid
 flowchart TB
     U["User"] --> UI["Streamlit Dashboard"]
-
     UI --> UP["Document Upload"]
     UI --> Q["Optional ESG Question"]
 
@@ -108,10 +108,10 @@ flowchart TB
     MD --> UI
     TRACE --> UI
     DATA --> UI
+```
 
+The planner prepares the workflow plan and the orchestrator validates it. The nine planned processing tasks execute in sequence.
 
-The planner prepares the workflow plan and the orchestrator validates
-it. The nine planned processing tasks execute in sequence.
 
 ## Agents and Components
 
@@ -289,7 +289,7 @@ Ensure Tesseract is available on the system PATH.
 ### 1. Clone the repository
 
 ``` powershell
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/itzdiwa/impactree-esg-platform.git
 cd impactree-esg-platform
 ```
 
