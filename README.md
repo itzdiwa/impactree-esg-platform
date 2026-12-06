@@ -38,79 +38,32 @@ local language-model fallback.
 -   JSON and Markdown report generation.
 
 
+
 ## System Workflow
 
 ```mermaid
-flowchart TB
-    U["User"] --> UI["Streamlit Dashboard"]
-    UI --> UP["Document Upload"]
-    UI --> Q["Optional ESG Question"]
+flowchart TD
+    A[User] --> B[Streamlit Dashboard]
+    B --> C[Document Upload]
+    C --> D[LangGraph Workflow]
 
-    UP --> WF["LangGraph Workflow"]
-    Q --> WF
+    D --> E[Planner]
+    E --> F[Orchestrator]
+    F --> G[Document Extraction]
+    G --> H[ESG Mapping]
+    H --> I[Evidence Extraction]
+    I --> J[Conflict Detection]
+    J --> K[ESG Calculations]
+    K --> L[RAG Retrieval]
+    L --> M[Verification]
+    M --> N[Compliance Assessment]
+    N --> O[Report Generation]
 
-    subgraph ORCH["Workflow Orchestration"]
-        P["Planner"] --> O["Orchestrator"]
-    end
-
-    WF --> P
-    O --> EX["Document Extraction"]
-
-    subgraph PROCESS["ESG Processing Pipeline"]
-        EX --> ESG["ESG Mapping"]
-        ESG --> EV["Evidence Extraction"]
-        EV --> CD["Conflict Detection"]
-        CD --> CALC["ESG Calculation"]
-        CALC --> RAG["RAG Retrieval"]
-        RAG --> VER["Verification"]
-        VER --> COMP["Compliance Assessment"]
-        COMP --> REP["Report Generation"]
-    end
-
-    subgraph DOC["Document Processing"]
-        PDF["PDF / PyMuPDF"]
-        OCR["Tesseract OCR"]
-        DOCX["DOCX / python-docx"]
-        XLSX["Excel / openpyxl"]
-    end
-
-    EX -.-> PDF
-    EX -.-> OCR
-    EX -.-> DOCX
-    EX -.-> XLSX
-
-    subgraph AI["Local AI and Retrieval"]
-        OLL["Ollama"]
-        LLM["Llama 3.2 3B"]
-        EMB["nomic-embed-text"]
-        CH["ChromaDB"]
-        OLL --> LLM
-        OLL --> EMB
-        EMB --> CH
-    end
-
-    RAG <--> OLL
-    RAG <--> CH
-
-    subgraph OUTPUT["Outputs and Storage"]
-        DATA["Extracted Evidence"]
-        REPORT["JSON Report"]
-        MD["Markdown Report"]
-        TRACE["Workflow Trace"]
-    end
-
-    EV --> DATA
-    REP --> REPORT
-    REP --> MD
-    WF --> TRACE
-
-    REPORT --> UI
-    MD --> UI
-    TRACE --> UI
-    DATA --> UI
+    O --> P[JSON and Markdown Reports]
+    P --> B
 ```
 
-The planner prepares the workflow plan and the orchestrator validates it. The nine planned processing tasks execute in sequence.
+The workflow coordinates nine planned processing tasks, from document extraction through report generation.
 
 
 ## Agents and Components
@@ -286,14 +239,14 @@ Ensure Tesseract is available on the system PATH.
 
 ## Installation and Setup
 
+
 ### 1. Clone the repository
 
-``` powershell
+```powershell
 git clone https://github.com/itzdiwa/impactree-esg-platform.git
 cd impactree-esg-platform
 ```
 
-Replace the placeholder with your GitHub repository URL.
 
 ### 2. Create and activate a virtual environment
 
