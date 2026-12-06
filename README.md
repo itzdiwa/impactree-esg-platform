@@ -35,7 +35,20 @@ local language-model fallback.
 -   Configured ESG disclosure completeness assessment.
 -   Streamlit dashboard with analysis, analytics, compliance,
     monitoring, and report pages.
+-   AI-powered ESG question answering: users can ask natural-language
+    questions about uploaded documents and receive evidence-backed answers.
+-   Answers include source document names and available evidence references.
 -   JSON and Markdown report generation.
+
+
+### AI-Powered ESG Question Answering
+- Accepts natural-language questions about uploaded ESG documents.
+- Retrieves relevant evidence using ChromaDB.
+- Uses deterministic extraction for tabular questions.
+- Uses the local Llama 3.2 model for narrative questions.
+- Displays answers with source documents and evidence references.
+- Provides an appropriate response when relevant evidence is unavailable.
+
 
 
 
@@ -292,10 +305,21 @@ Open the local URL printed in the terminal, usually
 
 1.  Open **Document Analysis** in the sidebar.
 2.  Upload PDF, DOCX, XLSX, or XLSM ESG documents.
-3.  Optionally enter an ESG question.
-4.  Select **Run ESG Analysis**.
-5.  Review Dashboard, ESG Analytics, Compliance, and Agent Monitoring.
-6.  Open Reports to preview or download the JSON and Markdown reports.
+3.  Optionally enter a natural-language question about the uploaded
+    documents, such as asking for an ESG metric in a reporting year.
+4.  Select **Run ESG Analysis** to execute the document-processing and
+    RAG workflow.
+5.  If a question was entered and relevant evidence is retrieved, review
+    the AI-generated answer, source document names, and available
+    evidence references in the **Document Analysis** page. Tabular
+    questions use deterministic extraction; narrative questions use
+    the local Llama 3.2 fallback.
+6.  Review Dashboard, ESG Analytics, Compliance, and Agent Monitoring.
+7.  Open Reports to preview or download the JSON and Markdown reports.
+
+If relevant evidence is not found, the question-answering component
+returns a no-evidence response rather than claiming that the requested
+information is present.
 
 ### Optional FastAPI entry point
 
