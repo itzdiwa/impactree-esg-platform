@@ -1,4 +1,4 @@
-
+import hashlib
 from pathlib import Path
 
 from extraction.document_processor import process_document
@@ -249,6 +249,9 @@ def index_document(
             f"Document not found: {file_path}"
         )
 
+    # Generate a stable identity from the actual document content.
+    file_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+
     # 1. Extract the document.
     document = process_document(str(path))
 
@@ -309,7 +312,7 @@ def index_document(
     # 4. Index chunks in ChromaDB.
     result = index_chunks(
         chunks,
-        document_id=path.name,
+        document_id=file_hash,
         collection_name=collection_name,
     )
 

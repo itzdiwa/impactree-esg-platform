@@ -117,7 +117,7 @@ def search_chunks(
     top_k: int = 5,
     collection_name: str = COLLECTION_NAME,
 ) -> list[dict]:
-    """Retrieve the most relevant document chunks for a question."""
+    """Retrieve relevant evidence chunks and remove exact duplicates."""
 
     if not isinstance(query, str) or not query.strip():
         raise ValueError("Search query cannot be empty")
@@ -127,26 +127,62 @@ def search_chunks(
 
     collection = get_collection(collection_name)
 
-    if collection.count() == 0:
+    total_chunks = collection.count()
+
+    if total_chunks == 0:
         return []
 
     query_embedding = generate_embedding(query)
 
+    # Retrieve additional candidates to compensate for duplicates.
+    candidate_count = min(
+        total_chunks,
+        max(top_k * 10, top_k)
+    )
+
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=min(top_k, collection.count()),
+        n_results=candidate_count,
         include=["documents", "metadatas", "distances"],
     )
 
     retrieved_chunks = []
+    seen_chunks = set()
 
     for index, chunk_id in enumerate(results["ids"][0]):
+
+        chunk_text = results["documents"][0][index]
+        metadata = results["metadatas"][0][index] or {}
+
+        # Identify equivalent content at the same source location.
+        source_location = (
+            metadata.get("source_location")
+            or metadata.get("page_number")
+            or metadata.get("row_number")
+            or metadata.get("paragraph_number")
+            or ""
+        )
+
+        duplicate_key = (
+            chunk_text.strip(),
+            str(source_location),
+            str(metadata.get("file_type", "")).upper(),
+        )
+
+        if duplicate_key in seen_chunks:
+            continue
+
+        seen_chunks.add(duplicate_key)
+
         retrieved_chunks.append({
             "chunk_id": chunk_id,
-            "text": results["documents"][0][index],
-            "metadata": results["metadatas"][0][index],
+            "text": chunk_text,
+            "metadata": metadata,
             "distance": results["distances"][0][index],
         })
+
+        if len(retrieved_chunks) >= top_k:
+            break
 
     return retrieved_chunks
 

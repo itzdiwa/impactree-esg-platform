@@ -32,3 +32,10 @@ data/reports/*
 *.log
 *.tmp
 .DS_Store
+
+# Local database backups
+data/chroma_db_backup_*/
+
+# Temporary source backups
+*_backup.py
+*_pre_dedup.py

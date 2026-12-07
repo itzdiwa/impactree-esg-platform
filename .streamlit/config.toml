@@ -1,0 +1,22 @@
+# Impactree theme. Streamlit reads this file from the directory in which
+# `streamlit run frontend/app.py` is launched (the project root).
+
+[theme]
+base = "light"
+primaryColor = "#059669"
+backgroundColor = "#F4F6F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+font = "sans serif"
+
+[theme.sidebar]
+backgroundColor = "#0F1B2D"
+secondaryBackgroundColor = "#16263D"
+textColor = "#C7D2E0"
+primaryColor = "#10B981"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 200

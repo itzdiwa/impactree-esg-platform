@@ -259,14 +259,14 @@ def extract_excel_evidence(file_path: str) -> dict:
 # PDF EVIDENCE EXTRACTION
 # ============================================================
 
+
 def extract_pdf_evidence(file_path: str) -> dict:
     """
-    Extract ESG evidence from the inspected PDF scorecard layout.
+    Extract ESG scorecard evidence from PDF text.
 
-    Supports metric names followed by FY 2024, FY 2025
-    and YoY values on subsequent lines.
+    Supports both inline OCR rows and multiline table layouts.
+    Preserves page-level source references.
     """
-
     from extraction.pdf_extractor import extract_pdf
 
     path = Path(file_path)
@@ -279,75 +279,90 @@ def extract_pdf_evidence(file_path: str) -> dict:
 
     document = extract_pdf(str(path))
 
-    scorecard_definitions = [
-        definition
-        for definition in METRIC_DEFINITIONS
-        if definition["metric"] in {
-            "Scope 1 & 2 GHG Emissions",
-            "Renewable Energy Share",
-            "Employee Retention Rate",
-            "Women in Leadership & Technical Roles",
-            "Independent Board Representation",
-        }
+    supported_metrics = {
+        "Scope 1 & 2 GHG Emissions",
+        "Renewable Energy Share",
+        "Employee Retention Rate",
+        "Women in Leadership & Technical Roles",
+        "Independent Board Representation",
+    }
+
+    definitions = [
+        definition for definition in METRIC_DEFINITIONS
+        if definition["metric"] in supported_metrics
     ]
 
     evidence_records = []
 
-    for page in document["pages"]:
-
+    for page in document.get("pages", []):
         page_number = page["page_number"]
-
         lines = [
             line.strip()
-            for line in page["text"].splitlines()
+            for line in page.get("text", "").splitlines()
             if line.strip()
         ]
 
-        header_index = None
-
-        for index, line in enumerate(lines):
-
-            if re.search(
-                r"ESG\s+Pillar\s*&\s*Metric",
-                line,
-                re.IGNORECASE,
-            ):
-                header_index = index
-                break
+        header_index = next(
+            (
+                i for i, line in enumerate(lines)
+                if re.search(
+                    r"ESG\s+Pillar\s*&\s*Metric",
+                    line,
+                    re.IGNORECASE,
+                )
+            ),
+            None,
+        )
 
         if header_index is None:
             continue
 
-        table_lines = lines[header_index + 4:]
+        table_lines = lines[header_index + 1:]
 
         for index, line in enumerate(table_lines):
-
-            for definition in scorecard_definitions:
-
-                if not re.search(
+            for definition in definitions:
+                match = re.search(
                     definition["pattern"],
                     line,
                     re.IGNORECASE,
-                ):
+                )
+
+                if not match:
                     continue
 
-                if index + 3 >= len(table_lines):
+                # First try to extract values from the same OCR line.
+                remaining = line[match.end():]
+                numbers = re.findall(
+                    r"(?<![\w.])[+-]?\d[\d,]*(?:\.\d+)?%?",
+                    remaining,
+                )
+
+                # If values are on subsequent lines, collect them.
+                if len(numbers) < 2:
+                    numbers = []
+                    for following_line in table_lines[index + 1:index + 4]:
+                        numbers.extend(
+                            re.findall(
+                                r"(?<![\w.])[+-]?\d[\d,]*(?:\.\d+)?%?",
+                                following_line,
+                            )
+                        )
+                        if len(numbers) >= 2:
+                            break
+
+                if len(numbers) < 2:
                     continue
 
-                fy_2024_text = table_lines[index + 1]
-                fy_2025_text = table_lines[index + 2]
-
-                fy_2024_value = parse_numeric_value(fy_2024_text)
-                fy_2025_value = parse_numeric_value(fy_2025_text)
+                fy_2024_value = parse_numeric_value(numbers[0])
+                fy_2025_value = parse_numeric_value(numbers[1])
 
                 if fy_2024_value is None or fy_2025_value is None:
                     continue
 
                 for period, value, original_value in [
-                    ("FY 2024", fy_2024_value, fy_2024_text),
-                    ("FY 2025", fy_2025_value, fy_2025_text),
+                    ("FY 2024", fy_2024_value, numbers[0]),
+                    ("FY 2025", fy_2025_value, numbers[1]),
                 ]:
-
                     evidence_records.append({
                         "metric": definition["metric"],
                         "value": value,
@@ -374,6 +389,7 @@ def extract_pdf_evidence(file_path: str) -> dict:
         "evidence_records": evidence_records,
         "status": "success" if evidence_records else "no_evidence_found",
     }
+
 
 
 # ============================================================
